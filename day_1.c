@@ -6,10 +6,13 @@
 // Need to read file and count numbers. If largest number is small, we can use an array. If not, hash table.
 
 #define MAX_ARRAY_SIZE 10000
+#define N_MOST_FREQUENT 3
+
+void shift_list(int* to_shift, int list_length, int new_value, int index);
 
 int main () {
     FILE *file = fopen("day_1_input.txt", "r"); 
-
+    int *counts[MAX_ARRAY_SIZE];
     char buffer[100];
 
     if (!file) {
@@ -17,42 +20,32 @@ int main () {
         return 1;
     }
 
-    // Find max number
-    int max_number = 0;
     int curr;
     while (fgets(buffer, sizeof(buffer), file)) {
-        sscanf(buffer, "%d", &curr);
-        if (curr < 0) {
-            fprintf(stderr, "Negative id in list\n");
+        if (sscanf(buffer, "%d", &curr) != 1) {
+            fprintf(stderr, "Parsing error\n");
+            fclose(file);
             return 1;
         }
-        max_number = curr > max_number ? curr : max_number;
+        if (curr < 0) {
+            fprintf(stderr, "Negative id in list\n");
+            fclose(file);
+            return 1;
+        }
+        if (curr >= MAX_ARRAY_SIZE) {
+            fprintf(stderr, "Number larger than allowed array size\n"));
+            fclose(file);
+            return 1;
+        }
+        counts[curr]++;
     }
 
-    printf("The largest number is %d\n", max_number);
-    if (max_number > MAX_ARRAY_SIZE) {
-        fprintf(stderr, "Array would be larger than allowed size. Consider different approach");
-        return 1;
-    }
-
-    int *numbers = malloc((max_number + 1) * sizeof(int));
-    if (!numbers) {
-        fprintf(stderr, "Memory allocation failed\n");
-        return 1;
-    }
-
-    rewind(file);
-    while (fgets(buffer, sizeof(buffer), file)) {
-        sscanf(buffer, "%d", &curr);
-        numbers[curr] += 1;
-    }
-
-    int first_num, second_num, third_num;
-    int first_count = 0, second_count = 0, third_count = 0;
+    int most_frequent_numbers[N_MOST_FREQUENT];
+    int most_frequent_counts[N_MOST_FREQUENT];
 
     int count;
     for (int i = 0; i < max_number + 1; i++) {
-        count = numbers[i];
+        count = counts[i];
         printf("%d %d\n", i, count);
         if (count > first_count) {
             third_num = second_num;
@@ -74,8 +67,19 @@ int main () {
 
     printf("%d, %d, %d\n", first_num, second_num, third_num);
     printf("%d, %d, %d\n", first_count, second_count, third_count);
-    printf("The product of the three most common numbers is %d\n", first_num*second_num*third_num);
+    printf("The product of the three most common numbers is %d\n", 
+            first_num*second_num*third_num);
 
     fclose(file);
     return 0;
+}
+
+int insert(int* to_shift, int list_length, int value, int target) {
+    if (target < 0 || target >= list_lenght) {
+        return 1;
+    }
+   int index = list_length - 1; 
+   while (index > target && and index > 0) {
+
+   }
 }
