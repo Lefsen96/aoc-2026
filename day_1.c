@@ -6,13 +6,14 @@
 // Need to read file and count numbers. If largest number is small, we can use an array. If not, hash table.
 
 #define MAX_ARRAY_SIZE 10000
-#define N_MOST_FREQUENT 3
+#define N_COMMONS 3
+#define N_RARES 3
 
-void shift_list(int* to_shift, int list_length, int new_value, int index);
+int insert_right_shift(int* list, size_t size, int value, size_t target_index);
 
 int main () {
     FILE *file = fopen("day_1_input.txt", "r"); 
-    int *counts[MAX_ARRAY_SIZE];
+    int counts[MAX_ARRAY_SIZE] = {0};
     char buffer[100];
 
     if (!file) {
@@ -21,6 +22,7 @@ int main () {
     }
 
     int curr;
+    int max_number = 0;
     while (fgets(buffer, sizeof(buffer), file)) {
         if (sscanf(buffer, "%d", &curr) != 1) {
             fprintf(stderr, "Parsing error\n");
@@ -33,53 +35,71 @@ int main () {
             return 1;
         }
         if (curr >= MAX_ARRAY_SIZE) {
-            fprintf(stderr, "Number larger than allowed array size\n"));
+            fprintf(stderr, "Number larger than allowed array size\n");
             fclose(file);
             return 1;
         }
+        max_number = curr > max_number ? curr : max_number;
         counts[curr]++;
     }
 
-    int most_frequent_numbers[N_MOST_FREQUENT];
-    int most_frequent_counts[N_MOST_FREQUENT];
+    int freq_nums[N_COMMONS] = {0};
+    int freq_counts[N_COMMONS] = {0};
+    int rare_nums[N_RARES];
+    int rare_counts[N_RARES];
+
+    for (int i = 0; i < N_RARES; i++) {
+        rare_nums[i] = -1;
+        rare_counts[i] = -1;
+    }
 
     int count;
-    for (int i = 0; i < max_number + 1; i++) {
+    for (int i = 0; i <= max_number; i++) {
         count = counts[i];
-        printf("%d %d\n", i, count);
-        if (count > first_count) {
-            third_num = second_num;
-            third_count = second_count;
-            second_num = first_num;
-            second_count = first_count;
-            first_num = i;
-            first_count = count;
-        } else if (count > second_count) {
-            third_num = second_num;
-            third_count = second_count;
-            second_num = i;
-            second_count = count;
-        } else if (count > third_count) {
-            third_num = i;
-            third_count = count;
+        if (count == 0) {
+            continue;
+        }
+        for (int j = 0; j < N_COMMONS; j++) {
+            if (count > freq_counts[j]) {
+                insert_right_shift(freq_counts, sizeof(freq_counts), count, j);
+                insert_right_shift(freq_nums, sizeof(freq_nums), i, j);
+                break;
+            }
+        }
+
+        for (int j = 0; j < N_RARES; j++) {
+            if (rare_counts[j] == -1 || count < rare_counts[j]) {
+                insert_right_shift(rare_counts, sizeof(rare_counts), count, j);
+                insert_right_shift(rare_nums, sizeof(rare_nums), i, j);
+                break;
+            }
         }
     }
 
-    printf("%d, %d, %d\n", first_num, second_num, third_num);
-    printf("%d, %d, %d\n", first_count, second_count, third_count);
-    printf("The product of the three most common numbers is %d\n", 
-            first_num*second_num*third_num);
+    printf("%d, %d, %d\n", freq_nums[0], freq_nums[1], freq_nums[2]);
+    printf("The product of the three most common numbers is %lld\n", 
+            (long long)freq_nums[0]*freq_nums[1]*freq_nums[2]);
+    printf("%d, %d, %d\n", rare_nums[0], rare_nums[1], rare_nums[2]);
+    printf("The product of the three least common numbers is %lld\n", 
+            (long long)rare_nums[0]*rare_nums[1]*rare_nums[2]);
 
     fclose(file);
     return 0;
 }
 
-int insert(int* to_shift, int list_length, int value, int target) {
-    if (target < 0 || target >= list_lenght) {
+int insert_right_shift(int* list, size_t size, int value, size_t target_index) {
+    if (!list) {
         return 1;
     }
-   int index = list_length - 1; 
-   while (index > target && and index > 0) {
-
-   }
+    size_t n = size / sizeof(list[0]);
+    if (target_index >= n) {
+        return 1;
+    }
+    size_t i = n - 1; 
+    while (i > target_index) {
+        list[i] = list[i - 1];
+        i--;
+    }
+    list[i] = value;
+    return 0;
 }
