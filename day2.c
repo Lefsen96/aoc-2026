@@ -14,13 +14,20 @@ int main() {
         return 1;
     }
 
+    int count[6] = {0}; // roygbv
+
     int prev = 'r';
     int curr;
     int total = 0;
     while ((curr = fgetc(input)) != EOF) {
         if (!strchr(VALID_WAYPOINTS, curr)) {
             printf("Invalid waypoint: %c", curr);
+            continue;
         }
+
+        ptrdiff_t i = strchr(VALID_WAYPOINTS, curr) - VALID_WAYPOINTS;
+        count[i]++;
+
         int distance = get_distance(prev, curr);
         if (distance == -1) {
             fprintf(stderr, "Invalid waypoint encountered\n");
@@ -32,6 +39,9 @@ int main() {
     fclose(input);
 
     printf("%d\n", total);
+
+    printf("%d\n", count[0]);
+
     return 0;
 }
 
